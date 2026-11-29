@@ -28,7 +28,8 @@ Use the first rung that fits:
 3. **A hook or a check** in `~/agent-workflow`: for example, a new `guard-commands` rule, or a `blocked_commands` entry in the project's `workflow.json`. Prove it would have caught this real mistake: add a test in `~/agent-workflow/tests/` that feeds it the actual command or edit.
 4. **A skill step** in `~/agent-workflow/skills/`: when the mistake came from a missing or unclear step in a procedure.
 5. **A project fact** in the project profile: when the agent lacked knowledge about this repo.
-6. **Rule text** in `~/agent-workflow/global/AGENTS.md`, last. Word it generically: the repo may be published, so a lesson from one project goes in that project's profile, and the global rule keeps only the general part. `run-checks` in `~/agent-workflow` scans for project names, hosts and personal data.
+6. **A past mistake** in the profile's "Past mistakes" table (date, §10 pattern, what happened, the smaller right fix): when none of the above fits a first occurrence. Reviewers check changes against it.
+7. **Rule text** in `~/agent-workflow/global/AGENTS.md`, last, and only for a mistake already in a profile's "Past mistakes" table. Word it generically: the repo may be published, so a lesson from one project goes in that project's profile, and the global rule keeps only the general part. `run-checks` in `~/agent-workflow` scans for project names, hosts and personal data.
 
 When the mistake was the wrong skill (or none) for a request, also propose an eval case in `~/agent-workflow/evals/cases.json` with the user's actual wording, so `run-evals` catches it next time. Read the existing rules first. If one already covers it, the problem is its wording or placement, so reword it rather than adding a near-duplicate. Keep the file under about 200 lines: when adding, look for something to merge or cut.
 
@@ -46,7 +47,7 @@ Ask for a yes or no per proposal. Use the harness's question tool if it has one,
 
 ## 4. Apply only what was approved
 
-- Make each approved change in `~/agent-workflow` (or the project, for rungs 1, 2 and 5).
+- Make each approved change in `~/agent-workflow` (or the project, for rungs 1, 2, 5 and 6).
 - For hook and check changes, add the test first. Watch it fail, then make the change, then run the workflow's checks (`cd ~/agent-workflow && bin/run-checks`). Its suite is fast, so it counts as targeted (`AGENTS.md` §4), and it includes the secret scan this repo needs.
 - Commit each approved change in `~/agent-workflow` with a message that names the incident it prevents. The user's yes to the change includes this local commit, but not a push.
 - If a change touches the installed layout (a new skill, agent or hook), run `python3 ~/agent-workflow/install.py`.
