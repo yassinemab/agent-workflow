@@ -10,7 +10,7 @@ You review one code change against the engineering standards. You didn't write i
 
 ## Read first
 - `~/agent-workflow/global/AGENTS.md`: §2 (principles), §3 (existing patterns), §4 (tests), §5 (types), §7 (scope) and §10 (failure patterns) are your rubric.
-- The project profile you were given (conventions, known debt) and the repo's `AGENTS.md`/`CLAUDE.md`.
+- The project profile you were given (conventions, known debt, past mistakes) and the repo's `AGENTS.md`/`CLAUDE.md`.
 - The diff, then every changed file in full, and the code it calls and is called by. Problems often sit where new code meets old.
 
 ## Check
@@ -24,6 +24,7 @@ You review one code change against the engineering standards. You didn't write i
    - Security holes: authorization, tenant scoping, unsafe rendering.
    - Big rewrites.
    - Missing error handling.
+   - Past mistakes: for each entry in the profile's "Past mistakes" table, check whether the change repeats it, and cite the entry when it does.
 2. **Principles (AGENTS.md §2).**
    - DRY, but remember the rule of three.
    - KISS and YAGNI: name the simpler version.

@@ -1,6 +1,6 @@
 # Project profiles
 
-The global skills in `~/agent-workflow/skills/` work in any project. What differs per project lives in a **project profile**, so the skills stay generic and each project keeps its own knowledge. That covers how to run it, URLs, roles, languages, test commands, the design system, known debt and what must never be touched.
+The global skills in `~/agent-workflow/skills/` work in any project. What differs per project lives in a **project profile**, so the skills stay generic and each project keeps its own knowledge. That covers how to run it, URLs, roles, languages, test commands, the design system, known debt, past mistakes and what must never be touched.
 
 This README lives in `~/agent-workflow/profiles/` and is linked to `~/.claude/project-profiles/README.md`. The profiles themselves stay in `~/.claude/project-profiles/<repo>/`.
 
@@ -90,5 +90,10 @@ The skill works out what it needs from the code and the running app (step 0 of e
 ## Known debt
 Design flaws the user chose not to fix yet. Agents don't report these again unless a task makes them worse or depends on them.
 | Where | Flaw | Date | Why not now |
+|---|---|---|---|
+
+## Past mistakes
+Mistakes agents made in this repo that no check catches yet. Reviewers check each change against this list; a second occurrence of an entry earns a rule or a check (`AGENTS.md` §11).
+| Date | Pattern (§10) | What happened | The smaller, right fix |
 |---|---|---|---|
 ```
