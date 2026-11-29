@@ -59,5 +59,5 @@ Scope creep: <code no criterion asks for, with file:line, or "none">
 ```
 
 Then:
-- **The change is this conversation's own work:** fix the must-fix findings now, run the checks `AGENTS.md` §4 asks for (full for a feature built with `build-feature`, targeted otherwise), and run the review again on the fixed diff with fresh reviewers. Stop when no must-fix findings remain, or after three rounds, and report what's left. Ask the user about should-fix findings and nits.
+- **The change is this conversation's own work:** fix the must-fix findings now and run the targeted tests. Then spawn **one** fresh reviewer on the fix diff only, with the list of must-fix findings, to confirm each is fixed and that the fix broke nothing nearby. Run a full second round with both reviewers only when a fix changed the design (a new lock, table, transaction boundary or API contract). Stop when no must-fix findings remain, or after two rounds, and report what's left. **Don't fix should-fix findings or nits unasked:** list them for the user, with your recommendation per item. `build-feature` runs the full checks after this, once.
 - **Someone else's change:** report only. Fix nothing without the user's yes.
