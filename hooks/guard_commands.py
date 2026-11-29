@@ -23,11 +23,7 @@ def handle(data: hookio.HookInput) -> None:
         hookio.log_event("config-error", str(error))
         blocked = ()
 
-    def branch_of(path: str | None) -> str | None:
-        target = repo.find_repo_root(cwd / path if path else cwd)
-        return repo.current_branch(target) if target else None
-
-    verdict = guards.check_command(command, branch_of, blocked)
+    verdict = guards.check_command(command, blocked)
     if not verdict.allowed:
         hookio.pre_tool_use("deny", verdict.reason)
 

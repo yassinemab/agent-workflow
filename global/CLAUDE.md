@@ -11,7 +11,7 @@ These add to the global rules in `AGENTS.md` (imported above) for Claude Code on
 
   Never let the agent that wrote the code give the final verdict on it. When you spawn any other subagent, pass `model: "sonnet"`, or `"haiku"` for plain search. Subagents without a model get `sonnet` from `CLAUDE_CODE_SUBAGENT_MODEL`.
 - **Hooks** (`~/agent-workflow/hooks/`, registered in `~/.claude/settings.json`):
-  - `guard-commands`: blocks force-push, `reset --hard`, `git stash`, file restores, `git clean -f`, pushes to `main`/`master`, and project-specific commands from the project's `workflow.json`.
+  - `guard-commands`: blocks force-push, `reset --hard`, `git stash`, file restores, `git clean -f`, and project-specific commands from the project's `workflow.json`.
   - `guard-rule-files`: shows a confirmation prompt before writes to `~/agent-workflow`, `~/.claude/CLAUDE.md` or `~/.claude/settings*.json`. Claude Code shows no prompts in bypass-permissions mode, so there the user's explicit yes in chat is the only gate (`AGENTS.md` §11).
   - `guard-subagent-model`: blocks subagents on `opus` or `fable`, and forks, which always run on the main model.
   - `flag-test-edits`: warns when an edit removes assertions from a test or adds a skip.

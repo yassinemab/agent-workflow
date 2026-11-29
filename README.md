@@ -58,7 +58,7 @@ There are also quality evals that check whether the workflow actually makes the 
 - `global/`: the rules every agent follows
 - `skills/`: one skill per step above, plus a few helpers
 - `agents/`: read-only reviewer and verifier agents
-- `hooks/`: block dangerous commands (force push, `git reset --hard`, pushing to `main`), and warn when a test gets weaker
+- `hooks/`: block dangerous commands (force push, `git reset --hard`, `git stash`), and warn when a test gets weaker
 - `evals/`: routing evals (do requests reach the right skill?) and quality evals (is the work better with the workflow?)
 
 ## Install

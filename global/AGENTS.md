@@ -41,6 +41,7 @@ Load the skill for each stage and follow it; don't improvise the procedure.
 - Subagents run on a cheaper model than the main session: `sonnet` by default, `haiku` for plain searching and reading. The main session keeps the decisions and the final verdict.
 - On the medium and large paths, no implementation code before the user approved the spec and the design. On the medium path one approval covers both.
 - Never commit, push, deploy, open a PR or message anyone unless the user asked for it in this conversation.
+- Never push to `main`/`master` or the profile's base branch without the user's explicit yes in this conversation for that push. In some projects it deploys production. No hook stops it, so this rule is the only gate. When the user asks, do it.
 
 ## 2. Design principles
 

@@ -18,7 +18,7 @@ Read the project profile first. It says which branch is the base, what pushing t
 
 ## 2. Branch
 
-- Never commit straight to `main`/`master` or the profile's base branch unless the user explicitly asked for that, and never push to them yourself. The `guard-commands` hook blocks the push anyway.
+- Never commit straight to `main`/`master` or the profile's base branch, or push to it, unless the user explicitly asked for that in this conversation (`AGENTS.md` §1). No hook blocks the push, so check before you run it.
 - If you're on the base branch, create a feature branch (`git switch -c <prefix><slug>`, using the project's or the user's branch prefix if there is one). Creating a branch keeps the working tree as it is.
 
 ## 3. Stage only this change
