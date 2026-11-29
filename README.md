@@ -13,8 +13,6 @@ Before doing anything, the agent picks one of four paths and says which in one l
 | Medium | A new feature with about five open decisions or fewer that fits existing patterns. A new nullable field or table is fine | One round of questions, at most about eight acceptance criteria, a short design inside the spec, one approval, then build and one review round |
 | Large | Changes to existing data, a new pattern or dependency, emails, payments or other external side effects, concurrency, security, LLM features | The full flow below, with a separate design step and the full test suite at the end |
 
-I added the medium path after a day of using the workflow. Every feature went through the full flow, so a small feature still got three question rounds, 30-plus acceptance criteria and three review rounds. Now the heavy process is only for work where a mistake is expensive.
-
 Routing happens through the skill descriptions and the path table in `global/AGENTS.md`. You don't name skills. A report of wrong behavior goes to `fix-bug` even when it's phrased as a question ("why is this total wrong?"), and a review request always goes to fresh reviewers instead of the agent judging its own work. The routing evals below check this.
 
 ## How a feature gets built
