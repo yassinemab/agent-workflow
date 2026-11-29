@@ -18,7 +18,7 @@ Paths below starting with `~` are in the user's home folder. Expand them to abso
 - **Be critical, specific and constructive.** When something in the idea is flawed, say so plainly, explain the concrete failure ("two recruiters click Approve at once → two invoices"), and propose a fix. Disagree when you have a reason to. Concede when the user gives a better one.
 - **No vibes.** Don't accept "fast", "intuitive", "robust", "seamless", "user-friendly", "handles errors gracefully", "works well" or "scalable" as requirements. Turn each one into something observable: a number, a state, a message, a status code, a row in a table. If the user can't quantify it, propose a number and let them correct it.
 - **Every question carries a recommendation.** Say why it matters (what breaks or stays ambiguous otherwise) and give your recommended answer, worded so the user can accept it with "yes".
-- **Scale to the feature.** A new settings toggle gets one short round. A billing flow or a multi-step async pipeline gets several. If the request turns out to be a bug fix or a small change (AGENTS.md §1), say so in a line and take that path instead.
+- **Scale to the path** (AGENTS.md §1). **Medium:** one question round of at most four questions, at most about eight criteria, a five-line design in the spec, one approval for both. **Large:** at most three rounds and about fifteen criteria, then `design-feature`. Speed matters as much as rigor: every question costs the user a wait and every criterion costs a test. If the request turns out to be a bug fix or a small change, say so in a line and take that path instead.
 - **Push back on over-scoping too.** Every requirement must serve the goal. Propose cutting what doesn't, including the user's own ideas, and list it under "Out of scope".
 
 ## 0. Learn the project
@@ -46,6 +46,8 @@ Read the profile if there is one (the repo's `.claude/project-profile.md` wins),
 
 ## 2. Drill: question rounds
 
+**Ask only what you can't decide well yourself:** business rules, priorities, and trade-offs where your recommendation could reasonably go the other way. Decide everything else with your recommendation and list it in the spec under "Decided by default", so the user overrules it while reading the spec instead of answering another round. A question whose answer you'd bet on is a default, not a question.
+
 Treat the open questions as a tree: some can only be asked once others are answered. Each round, ask **every question that is unblocked now** (the frontier), highest risk first, and nothing that depends on an unanswered one. Work through the lenses in `references/question-bank.md`; pick the ones that apply and go deep on the risky ones rather than skimming them all.
 
 Each round:
@@ -71,20 +73,22 @@ These are the contract the implementation is checked against, so they must be de
 - **Given / When / Then**: the starting state, the action, and the observable outcome (response body and status, rows in the database, emitted events and jobs, UI text, emails sent or not sent).
 - **How it's checked**: an automated test (the test file and the test name to add), a SQL/ORM query, a `curl`, or exact UI steps with the expected screen state. Prefer automated tests. A manual check needs exact steps and an exact expected result.
 
-Cover at least: the happy path, each decided edge case, each failure mode (invalid input, missing permission, external service down, concurrent request), and the **negative criteria**: what must *not* happen (no duplicate email, no partial write, no change to other workspaces' data). Add a non-functional criterion only when it's quantified ("list endpoint p95 < 300 ms with 10k rows", "page usable at 375 px width").
+Cover the happy path, each decision the user made, and each real risk: a failure the user would see, data loss or a partial write, a race, a missing permission, a change to other workspaces' data. State those risks as **negative criteria**: what must *not* happen. Add a non-functional criterion only when it's quantified ("list endpoint p95 < 300 ms with 10k rows", "page usable at 375 px width").
+
+**Budget.** Don't write criteria for behavior the existing code and tests already guarantee, or for UI details nobody decided. Merge criteria that one test checks. Stay within about eight criteria on the medium path and fifteen on the large path. Past that, the feature is probably two features: propose splitting it, and scope the first part.
 
 Run the vibe test on every criterion: could two people disagree on whether it passed? If yes, rewrite it.
 
 ## 4. Write the spec and get approval
 
-Write the spec using `references/spec-template.md` (fill in everything above the Design section) to the profile's report folder, or by default `~/.claude/reports/<repo>/scope-feature/`, as `<feature-slug>-<YYYY-MM-DD>.md`. Give the user the path and a short chat summary: the goal, the number of acceptance criteria, key decisions, what's out of scope, and the main risks.
+Write the spec using `references/spec-template.md` (fill in everything above the Design section; on the medium path also the five-line design). Keep it short: Context is bullets and the decision log one row per decision, with no prose restating the code. Aim for about 100 lines on the medium path and 200 on the large path. Write it to the profile's report folder, or by default `~/.claude/reports/<repo>/scope-feature/`, as `<feature-slug>-<YYYY-MM-DD>.md`. Give the user the path and a short chat summary: the goal, the number of acceptance criteria, key decisions, the defaults you chose (so they can overrule them), what's out of scope, and the main risks.
 
-Ask for explicit approval of the spec. If the user changes something, update the file first, so it stays the single source of truth.
+Ask for explicit approval of the spec (on the medium path, of the spec and its design together). If the user changes something, update the file first, so it stays the single source of truth.
 
 ## 5. Next step
 
-- **Default:** continue with `design-feature` on this spec.
-- **Smaller than it looked** (scoping showed one module, no data model change, no new pattern, no new dependency, no concurrency or external side effects): write a five-line design into the spec's Design section yourself (where the change goes, what it reuses, the test that proves each criterion), get it approved with the spec, and go straight to `build-feature`.
+- **Medium path**, or scoping showed the feature is medium after all (AGENTS.md §1): the five-line design in the spec's Design section (where the change goes, what it reuses, the test that proves each criterion, the slices) was approved with the spec. Go straight to `build-feature`.
+- **Large path:** continue with `design-feature` on this spec.
 
 ## No profile yet
 

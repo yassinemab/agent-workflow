@@ -14,7 +14,7 @@ Read the project profile first. It says which branch is the base, what pushing t
 
 - **The user asked** to commit, push or open a PR. If they only asked to commit, stop after step 4.
 - **The change was reviewed:** `review-change` ran on it with no must-fix findings left, or the user explicitly waived the review. If neither, run it now.
-- **Checks, fresh:** run them now, even if they ran earlier. For a feature built with `build-feature`, that's the full suite (`~/agent-workflow/bin/run-checks`); for anything else, the tests of the modules the change touches (`AGENTS.md` §4). New failures (not on the profile's baseline list) block shipping. Report them, and don't commit unless the user decides otherwise with the failures in front of them.
+- **Checks, fresh:** run them now, even if they ran earlier. For a feature built on the large path (with `design-feature`), that's the full suite (`~/agent-workflow/bin/run-checks`); for anything else, the tests of the modules the change touches (`AGENTS.md` §4). New failures (not on the profile's baseline list) block shipping. Report them, and don't commit unless the user decides otherwise with the failures in front of them.
 
 ## 2. Branch
 

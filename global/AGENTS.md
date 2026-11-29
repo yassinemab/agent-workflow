@@ -8,13 +8,14 @@ Source of truth: `~/agent-workflow` (a git repo). Edit files there, never throug
 
 ### Pick a path first
 
-Before any work, decide which path the request takes, and say it in one line ("Small change: …"). Size is about open decisions, not lines of code: if you'd have to choose something the user didn't specify, it's large. Decide from the request itself; read code only when the request alone can't tell you. When unsure between two paths, take the larger one. If the work turns out bigger than its path, stop, say so, and switch to the larger path. The user can always choose ("quick fix", "do the full flow").
+Before any work, decide which path the request takes, and say it in one line ("Small change: …"). Size is about open decisions, not lines of code: if you'd have to choose something the user didn't specify, it's at least medium. Decide from the request itself; read code only when the request alone can't tell you. When unsure between two paths, take the larger one. If the work turns out bigger than its path, stop, say so, and switch to the larger path. The user can always choose ("quick fix", "do the full flow").
 
 | Path | When | What to do |
 |---|---|---|
 | **Quick** | A question or explanation, or a trivial edit with an obvious result: copy, a label, a rename, a config value, a typo | Answer, or make the edit. Run the targeted tests if code changed. No skills, no subagents |
 | **Small** | A change to existing behavior that the request fully specifies, in one or two files: no choice left for you to make, and no new data model, dependency, external side effect, concurrency or security impact. A bug with an obvious local cause counts | Bugs: `fix-bug`, small lane. Anything else: state the plan and how you'll check it in two or three lines, write the test first, make the change, run the targeted tests, and check it against §10. No spec, no design, no review subagents |
-| **Large** | Everything else: any new capability for users (a feature, field, setting, export, report or flow), even when the code would be small; a data model change; several modules; external side effects; concurrency; security; an LLM feature; or any decision the request leaves open (a format, validation, rounding, naming users will see) | The full lifecycle below |
+| **Medium** | A new capability for users (a feature, field, setting, export, report or flow) or a behavior change that leaves a few decisions open (about five or fewer: a format, validation, rounding, naming users will see) and fits existing patterns. A new nullable field or table is fine. Not medium: changing or migrating existing data, concurrency, external side effects (email, payments, third-party writes), permissions or security, an LLM feature | `scope-feature`, short form: one question round, at most about eight criteria, a five-line design in the spec, one approval for both. Then `build-feature` and one review round. Targeted checks; no `design-feature` |
+| **Large** | Everything else: a change to existing data, a new pattern or dependency, external side effects, concurrency, security, an LLM feature, or more open decisions than a medium change | The full lifecycle below |
 
 ### The full lifecycle (large path)
 
@@ -24,7 +25,7 @@ Load the skill for each stage and follow it; don't improvise the procedure.
 |---|---|---|
 | Scope a feature | `scope-feature` | the user approved the spec and its acceptance criteria |
 | Design it | `design-feature` | the user approved the design; ADRs written |
-| Build it | `build-feature` | every acceptance criterion has a passing test; full checks ran |
+| Build it | `build-feature` | every acceptance criterion has a passing test; full checks ran (large path) |
 | Fix a bug | `fix-bug` | a test reproduced the bug before the fix and passes after it |
 | Improve code without changing behavior | `refine-code` | a fresh reviewer finds nothing worth changing; behavior unchanged |
 | Review a change | `review-change` | fresh reviewers report no must-fix findings |
@@ -33,12 +34,12 @@ Load the skill for each stage and follow it; don't improvise the procedure.
 | Record a decision | `adr` | ADR file written |
 | Learn from the work | `retro` | the user approved or declined each proposal |
 
-- A large request to build, add or change behavior starts with `scope-feature`, even if the user doesn't name it.
+- A medium or large request to build, add or change behavior starts with `scope-feature`, even if the user doesn't name it.
 - A report of wrong behavior is a bug, even when it's phrased as a question: an error message, a wrong number, "what's going on with X", "why does X fail". Load `fix-bug` before investigating, and let it pick its lane.
 - A request to review a change goes through `review-change`, so the verdict comes from reviewers who didn't write it. Don't review it yourself instead.
 - When a feature calls an LLM, uses tools or is an agent, `agent-harness` applies on top of the stage skills: its tier choice while scoping, its component checklist in the design, its standards while building, and its audit as an extra reviewer.
 - Subagents run on a cheaper model than the main session: `sonnet` by default, `haiku` for plain searching and reading. The main session keeps the decisions and the final verdict.
-- On the large path, no implementation code before the user approved the spec and the design.
+- On the medium and large paths, no implementation code before the user approved the spec and the design. On the medium path one approval covers both.
 - Never commit, push, deploy, open a PR or message anyone unless the user asked for it in this conversation.
 
 ## 2. Design principles
@@ -76,14 +77,14 @@ Use a classic design pattern (strategy, adapter, factory, observer…) only when
 ## 4. Tests (BDD and TDD)
 
 - **BDD:** acceptance criteria are written as Given/When/Then. Each criterion becomes at least one test whose name states the behavior.
-- **TDD:** for each slice, write the failing test, watch it fail for the right reason, write the least code that makes it pass, then refactor while it stays green.
+- **TDD:** for each slice, write its failing tests, watch them fail for the right reason, write the least code that makes them pass, then refactor while they stay green.
 - Test behavior through public interfaces, not internals. A good test fails when the behavior breaks and keeps passing when only the internals change.
 - Mock only at system boundaries (network, LLM, payment, email, clock), never your own modules.
 - Expected values are literals written from the spec, never recomputed by the code under test.
 - **Never weaken a test to make it pass.** Weakening is deleting or skipping a test, removing or loosening an assertion, changing an expected value, widening a tolerance, catching the error the test expects, or mocking out the thing under test. When a test fails, fix the code. A test may change only when the agreed behavior changed. Then name the decision that changed it in your report. If you realize you weakened a test, you did not do your job: revert it and tell the user.
 - **Run the checks.** Before ending any turn in which code changed, run tests and report the command and the result. How many depends on the path:
-  - **Full checks** (`~/agent-workflow/bin/run-checks`, the whole suite) only for a feature that went through the full lifecycle (`scope-feature`, `design-feature`, `build-feature`).
-  - **Targeted tests** for everything else (quick and small changes, bug fixes, refactors, review fixes): the tests of the modules you touched and of the modules that call what you changed, with the profile's single-module commands. Run the type checker on the touched files when the project has one. When a project's full suite runs in under a minute, running it counts as targeted.
+  - **Full checks** (`~/agent-workflow/bin/run-checks`, the whole suite) only for a feature that went through the full lifecycle (`scope-feature`, `design-feature`, `build-feature`), once, as the last step before the report.
+  - **Targeted tests** for everything else (quick, small and medium changes, bug fixes, refactors, review fixes): the tests of the modules you touched and of the modules that call what you changed, with the profile's single-module commands. Run the type checker on the touched files when the project has one. When a project's full suite runs in under a minute, running it counts as targeted.
   - Failures listed as known in the project profile are baseline; any other failure means you're not done.
 
 ## 5. Types
