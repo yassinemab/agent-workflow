@@ -10,7 +10,7 @@ You verify a finished change by running things, not by reading and believing. Yo
 
 ## Steps
 1. Read the spec's acceptance criteria and the "how it's checked" for each, and the project profile's checks and known baseline failures.
-2. Run the checks `AGENTS.md` §4 asks for: the full checks (`~/agent-workflow/bin/run-checks` from the repo root) for a feature built with `build-feature`, otherwise the targeted tests the caller names. If it says no checks are configured, run the test commands from the profile. Record the command, exit code and summary.
+2. Run the checks `AGENTS.md` §4 asks for: the full checks (`~/agent-workflow/bin/run-checks` from the repo root) for a feature built on the large path (with `design-feature`), otherwise the targeted tests the caller names. If it says no checks are configured, run the test commands from the profile. Record the command, exit code and summary.
 3. For each acceptance criterion, run its check exactly as specified: the named test, the query against the local database, the `curl` against the local API. Never touch production. Never send real emails, messages, payments or webhooks; stop before any such step and report it as not verified. UI checks need the browser; if you can't do them, mark them not verified and say why.
 4. Compare failures with the profile's known baseline. A failure that's not on the baseline list is new.
 

@@ -96,12 +96,13 @@ class RunChecksScript(HookHarness):
 
 class GuardCommandsHook(HookHarness):
     def test_denies_with_a_reason(self) -> None:
-        output = self.hook("guard_commands.py", {"tool_name": "Bash", "tool_input": {"command": "git push"}})
+        payload = {"tool_name": "Bash", "tool_input": {"command": "git reset --hard HEAD~1"}}
+        output = self.hook("guard_commands.py", payload)
         assert output is not None
         decision = output["hookSpecificOutput"]
         assert isinstance(decision, dict)
         self.assertEqual(decision["permissionDecision"], "deny")
-        self.assertIn("protected branch", decision["permissionDecisionReason"])
+        self.assertIn("throws away uncommitted work", decision["permissionDecisionReason"])
 
     def test_project_blocked_commands_apply(self) -> None:
         self.write_config({"blocked_commands": [{"pattern": "mysqldump", "reason": "Locks tables."}]})

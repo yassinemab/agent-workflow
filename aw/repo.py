@@ -44,13 +44,6 @@ def repo_name(root: Path) -> str:
     return common.parent.name
 
 
-def current_branch(root: Path) -> str | None:
-    """The checked-out branch name, or None when HEAD is detached."""
-    try:
-        return _git(["symbolic-ref", "--quiet", "--short", "HEAD"], root) or None
-    except GitError:
-        return None
-
 
 def file_at_head(root: Path, relative_path: str) -> str | None:
     """A file's committed content at HEAD, or None if it isn't tracked there."""

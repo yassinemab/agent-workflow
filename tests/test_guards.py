@@ -7,18 +7,14 @@ from aw.config import BlockedCommand
 from aw.guards import check_command
 
 
-def on_branch(name: str | None):
-    return lambda _path: name
-
-
 class DestructiveGitCommandsAreDenied(unittest.TestCase):
-    def assert_denied(self, command: str, branch: str | None = "feature") -> None:
-        verdict = check_command(command, on_branch(branch))
+    def assert_denied(self, command: str) -> None:
+        verdict = check_command(command)
         self.assertFalse(verdict.allowed, command)
         self.assertIn("ask them to run it themselves", verdict.reason)
 
-    def assert_allowed(self, command: str, branch: str | None = "feature") -> None:
-        self.assertTrue(check_command(command, on_branch(branch)).allowed, command)
+    def assert_allowed(self, command: str) -> None:
+        self.assertTrue(check_command(command).allowed, command)
 
     def test_force_push_in_every_spelling(self) -> None:
         for command in (
@@ -35,25 +31,14 @@ class DestructiveGitCommandsAreDenied(unittest.TestCase):
         self.assert_denied("git push origin --delete old")
         self.assert_denied("git push origin :old")
 
-    def test_push_to_main_or_master(self) -> None:
-        self.assert_denied("git push origin main")
-        self.assert_denied("git push origin HEAD:main")
-        self.assert_denied("git push origin feature:refs/heads/master")
-        self.assert_denied("git push --all")
-
-    def test_bare_push_depends_on_current_branch(self) -> None:
-        self.assert_denied("git push", branch="main")
-        self.assert_denied("git push origin", branch="master")
-        self.assert_denied("git push origin HEAD", branch="main")
-        self.assert_allowed("git push", branch="feature")
-        self.assert_allowed("git push -u origin feature", branch="feature")
-
-    def test_push_with_dash_c_uses_that_repos_branch(self) -> None:
-        def branch_of(path: str | None) -> str | None:
-            return "main" if path == "../other" else "feature"
-
-        self.assertFalse(check_command("git -C ../other push", branch_of).allowed)
-        self.assertTrue(check_command("git push", branch_of).allowed)
+    def test_plain_pushes_are_left_to_the_rules(self) -> None:
+        # Pushing to main needs the user's yes in chat (AGENTS.md §1), not a hook.
+        self.assert_allowed("git push origin main")
+        self.assert_allowed("git push origin HEAD:main")
+        self.assert_allowed("git push origin feature:refs/heads/master")
+        self.assert_allowed("git -C ../other push")
+        self.assert_allowed("git push --all")
+        self.assert_allowed("git push -u origin feature")
 
     def test_reset_hard_but_not_soft(self) -> None:
         self.assert_denied("git reset --hard HEAD~1")
@@ -114,12 +99,12 @@ class ProjectBlockedCommands(unittest.TestCase):
     rules = (BlockedCommand(re.compile(r"\bmysqldump\b"), "It locks every table."),)
 
     def test_matching_command_is_denied_with_the_project_reason(self) -> None:
-        verdict = check_command("ssh prod 'mysqldump db | grep x'", on_branch("main"), self.rules)
+        verdict = check_command("ssh prod 'mysqldump db | grep x'", self.rules)
         self.assertFalse(verdict.allowed)
         self.assertIn("It locks every table.", verdict.reason)
 
     def test_other_commands_pass(self) -> None:
-        self.assertTrue(check_command("mysql -e 'select 1'", on_branch("main"), self.rules).allowed)
+        self.assertTrue(check_command("mysql -e 'select 1'", self.rules).allowed)
 
 
 if __name__ == "__main__":

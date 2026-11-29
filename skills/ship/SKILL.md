@@ -14,11 +14,11 @@ Read the project profile first. It says which branch is the base, what pushing t
 
 - **The user asked** to commit, push or open a PR. If they only asked to commit, stop after step 4.
 - **The change was reviewed:** `review-change` ran on it with no must-fix findings left, or the user explicitly waived the review. If neither, run it now.
-- **Checks, fresh:** run them now, even if they ran earlier. For a feature built with `build-feature`, that's the full suite (`~/agent-workflow/bin/run-checks`); for anything else, the tests of the modules the change touches (`AGENTS.md` §4). New failures (not on the profile's baseline list) block shipping. Report them, and don't commit unless the user decides otherwise with the failures in front of them.
+- **Checks, fresh:** run them now, even if they ran earlier. For a feature built on the large path (with `design-feature`), that's the full suite (`~/agent-workflow/bin/run-checks`); for anything else, the tests of the modules the change touches (`AGENTS.md` §4). New failures (not on the profile's baseline list) block shipping. Report them, and don't commit unless the user decides otherwise with the failures in front of them.
 
 ## 2. Branch
 
-- Never commit straight to `main`/`master` or the profile's base branch unless the user explicitly asked for that, and never push to them yourself. The `guard-commands` hook blocks the push anyway.
+- Never commit straight to `main`/`master` or the profile's base branch, or push to it, unless the user explicitly asked for that in this conversation (`AGENTS.md` §1). No hook blocks the push, so check before you run it.
 - If you're on the base branch, create a feature branch (`git switch -c <prefix><slug>`, using the project's or the user's branch prefix if there is one). Creating a branch keeps the working tree as it is.
 
 ## 3. Stage only this change
